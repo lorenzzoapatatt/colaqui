@@ -23,7 +23,7 @@ Remover da base do Colaqui a autenticação de proprietário implementada na `fe
 
 ## Restrições e segurança
 
-- O trabalho ocorre em `feature/colaqui-002`, baseada em `feature/colaqui-001`.
+- A implementação segue em `feature/colaqui-004`, baseada em `feature/colaqui-003`.
 - A migration pode descartar somente dados das três tabelas legadas de autenticação; tabelas de catálogo não podem ser alteradas ou recriadas.
 - O README deve avisar explicitamente que o aplicativo está aberto e deve ser usado apenas localmente até a integração com Clerk.
 - Nenhum segredo, cookie ou compatibilidade temporária com a autenticação anterior será mantido.

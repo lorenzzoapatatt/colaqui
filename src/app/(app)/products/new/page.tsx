@@ -1,8 +1,6 @@
 import { ProductForm } from "@/components/products/product-form";
-import { requirePageOwner } from "@/modules/auth/presentation/current-owner";
 
-export default async function NewProductPage() {
-  await requirePageOwner();
+export default function NewProductPage() {
   return (
     <main className="app-shell app-shell--narrow">
       <header className="page-header">

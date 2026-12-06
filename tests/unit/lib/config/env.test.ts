@@ -6,7 +6,6 @@ const validEnv = {
   NODE_ENV: "test",
   DATABASE_URL: "postgresql://colaqui:colaqui@localhost:5432/colaqui",
   APP_URL: "http://localhost:3000",
-  AUTH_RESET_SECRET: "a-safe-local-reset-secret-with-32-chars",
   S3_ENDPOINT: "http://localhost:9000",
   S3_REGION: "us-east-1",
   S3_BUCKET: "colaqui",
@@ -32,6 +31,13 @@ describe("parseEnv", () => {
     expect(env.s3.forcePathStyle).toBe(true);
     expect(env.media.maxPhotoBytes).toBe(10_485_760);
     expect(env.media.maxPhotosPerProduct).toBe(20);
+  });
+
+  it("ignores a legacy authentication setting from existing installations", () => {
+    const env = parseEnv({ ...validEnv, AUTH_RESET_SECRET: "legacy" });
+
+    expect(env).toEqual(parseEnv(validEnv));
+    expect(env).not.toHaveProperty("authResetSecret");
   });
 
   it("rejects invalid integer limits instead of guessing", () => {

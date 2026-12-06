@@ -1,5 +1,4 @@
 import { spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -96,15 +95,10 @@ export async function ensureLocalEnv(projectRoot) {
     }
   }
 
-  const template = await readFile(examplePath, "utf8");
-  const secret = randomBytes(32).toString("hex").toUpperCase();
-  const content = template.replace(
-    /^AUTH_RESET_SECRET=.*$/m,
-    `AUTH_RESET_SECRET=${secret}`,
-  );
+  const template = await readFile(examplePath);
 
   try {
-    await writeFile(envPath, content, { encoding: "utf8", flag: "wx" });
+    await writeFile(envPath, template, { flag: "wx" });
     return { created: true };
   } catch (error) {
     if (error instanceof Error && Object.hasOwn(error, "code") && error.code === "EEXIST") {

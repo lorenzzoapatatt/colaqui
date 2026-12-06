@@ -1,11 +1,6 @@
 import sharp from "sharp";
 import { expect, test } from "@playwright/test";
 
-const owner = {
-  email: "dono-e2e@example.com",
-  password: "senha-segura-e2e-123",
-};
-
 async function syntheticPhoto(color: string, name: string) {
   return {
     name,
@@ -23,25 +18,13 @@ async function syntheticPhoto(color: string, name: string) {
   };
 }
 
-test("owner manages one personal used product from setup through archive", async ({
+test("manages a personal used product from dashboard through archive without signing in", async ({
   page,
 }) => {
-  await page.goto("/setup");
-  await page.getByLabel("E-mail").fill(owner.email);
-  await page.getByLabel("Senha").fill(owner.password);
-  await page.getByRole("button", { name: "Criar acesso" }).click();
-  await expect(page).toHaveURL(/\/login\?configured=1$/);
+  test.setTimeout(60_000);
 
-  await page.getByLabel("E-mail").fill(owner.email);
-  await page.getByLabel("Senha").fill(owner.password);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "O que vamos vender hoje?" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Sair" }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  await page.getByLabel("E-mail").fill(owner.email);
-  await page.getByLabel("Senha").fill(owner.password);
-  await page.getByRole("button", { name: "Entrar" }).click();
 
   await page.getByRole("link", { name: "Cadastrar produto" }).click();
   await page.getByLabel("Título").fill("Cadeira pessoal usada");
@@ -76,6 +59,14 @@ test("owner manages one personal used product from setup through archive", async
     })
     .toBe(firstObjectPath);
 
+  const productPath = new URL(page.url()).pathname;
+  const photosResponse = await page.request.get(`/api${productPath}/photos`);
+  expect(photosResponse.status()).toBe(200);
+  expect(await photosResponse.json()).toHaveLength(2);
+
+  await page.getByRole("button", { name: "Remover foto 2" }).click();
+  await expect(page.getByRole("img", { name: "Foto 2 do produto" })).toHaveCount(0);
+
   await page.getByRole("link", { name: "Editar produto" }).click();
   await page.getByLabel("Título").fill("Cadeira pessoal usada e revisada");
   await page.getByRole("button", { name: "Salvar alterações" }).click();
@@ -85,15 +76,6 @@ test("owner manages one personal used product from setup through archive", async
     page.getByRole("heading", { name: "Cadeira pessoal usada e revisada" }),
   ).toBeVisible();
 
-  expect(new URL(page.url()).origin).toBe("http://localhost:3002");
-  await expect
-    .poll(async () =>
-      (await page.context().cookies()).some(
-        (cookie) =>
-          cookie.name === "colaqui_session" && cookie.domain === "localhost",
-      ),
-    )
-    .toBe(true);
   await page.goto("/");
   await expect(page.getByText("Rascunhos").locator("..")).toContainText("1");
   await page.getByRole("link", { name: "Cadeira pessoal usada e revisada" }).click();
@@ -101,4 +83,18 @@ test("owner manages one personal used product from setup through archive", async
   await expect(page).toHaveURL(/\/products$/);
   await expect(page.getByText("Nenhum produto cadastrado")).toBeVisible();
   await expect(page.getByText("Cadeira pessoal usada e revisada")).toHaveCount(0);
+  expect(await page.context().cookies()).not.toContainEqual(
+    expect.objectContaining({ name: "colaqui_session" }),
+  );
+});
+
+test("removed sign-in pages and endpoints return 404", async ({ request }) => {
+  for (const path of ["/login", "/setup"]) {
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  }
+
+  for (const action of ["setup", "login", "logout", "change-password"]) {
+    const path = `/api/auth/${action}`;
+    expect((await request.post(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  }
 });

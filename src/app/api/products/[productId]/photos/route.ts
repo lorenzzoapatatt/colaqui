@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
-import { requireRequestOwner } from "@/modules/auth/presentation/require-request-owner";
 import { listProductPhotos } from "@/modules/media/application/list-product-photos";
 import { uploadProductPhoto } from "@/modules/media/application/upload-product-photo";
 import {
@@ -20,11 +19,10 @@ async function productId(context: PhotoRouteContext): Promise<string> {
 }
 
 export async function GET(
-  request: Request,
+  _request: Request,
   context: PhotoRouteContext,
 ): Promise<NextResponse> {
   try {
-    await requireRequestOwner(request);
     return NextResponse.json(await listProductPhotos(await productId(context)));
   } catch (error) {
     return productErrorResponse(error);
@@ -36,7 +34,6 @@ export async function POST(
   context: PhotoRouteContext,
 ): Promise<NextResponse> {
   try {
-    await requireRequestOwner(request);
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File)) throw new ZodError([]);

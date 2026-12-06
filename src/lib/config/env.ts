@@ -14,7 +14,6 @@ const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.url(),
   APP_URL: z.url(),
-  AUTH_RESET_SECRET: z.string().min(32),
   S3_ENDPOINT: z.url(),
   S3_REGION: z.string().min(1),
   S3_BUCKET: z.string().min(3),
@@ -29,7 +28,6 @@ export interface ServerEnv {
   nodeEnv: "development" | "test" | "production";
   databaseUrl: string;
   appUrl: string;
-  authResetSecret: string;
   s3: {
     endpoint: string;
     region: string;
@@ -51,7 +49,6 @@ export function parseEnv(input: Record<string, string | undefined>): ServerEnv {
     nodeEnv: parsed.NODE_ENV,
     databaseUrl: parsed.DATABASE_URL,
     appUrl: parsed.APP_URL,
-    authResetSecret: parsed.AUTH_RESET_SECRET,
     s3: {
       endpoint: parsed.S3_ENDPOINT,
       region: parsed.S3_REGION,

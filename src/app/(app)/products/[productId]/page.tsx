@@ -4,7 +4,6 @@ import { ProductArchiveButton } from "@/components/products/product-archive-butt
 import { ProductStatus } from "@/components/products/product-status";
 import { ProductPhotoManager } from "@/components/products/product-photo-manager";
 import { formatBRLFromCents } from "@/lib/format/money";
-import { requirePageOwner } from "@/modules/auth/presentation/current-owner";
 import { getProduct } from "@/modules/products/application/get-product";
 import { listProductPhotos } from "@/modules/media/application/list-product-photos";
 
@@ -13,7 +12,6 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ productId: string }>;
 }) {
-  await requirePageOwner();
   const product = await getProduct((await params).productId);
   const photos = await listProductPhotos(product.id);
 

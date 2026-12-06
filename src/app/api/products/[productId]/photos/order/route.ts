@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { requireRequestOwner } from "@/modules/auth/presentation/require-request-owner";
 import { listProductPhotos } from "@/modules/media/application/list-product-photos";
 import { reorderProductPhotos } from "@/modules/media/application/reorder-product-photos";
 import {
@@ -25,7 +24,6 @@ export async function PUT(
   context: OrderRouteContext,
 ): Promise<NextResponse> {
   try {
-    await requireRequestOwner(request);
     const productId = z.uuid().parse((await context.params).productId);
     const body = bodySchema.parse(await request.json());
     await reorderProductPhotos({ productId, ...body });

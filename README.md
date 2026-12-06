@@ -1,12 +1,9 @@
 # Colaqui
 
-Aplicativo pessoal e de proprietário único para cadastrar uma coisa usada uma só vez e preparar sua venda em vários canais. Não é um marketplace de compra e não possui cadastro público de vendedores.
+Aplicativo pessoal para cadastrar itens usados e preparar a venda em vários canais.
 
 ## O que existe nesta branch
 
-A base iniciada em `feature/colaqui-001`, com o atualizador de `feature/colaqui-003`, entrega:
-
-- acesso seguro para um único proprietário, com Argon2id, sessões revogáveis e limite de tentativas;
 - catálogo de produtos pessoais com preço em centavos, versão otimista e arquivamento;
 - fotos privadas em MinIO ou S3, normalizadas com Sharp e entregues por URL assinada;
 - PostgreSQL 17 com Prisma ORM e migrações;
@@ -14,9 +11,11 @@ A base iniciada em `feature/colaqui-001`, com o atualizador de `feature/colaqui-
 - testes unitários, de integração com PostgreSQL/MinIO e E2E no Chromium;
 - CI no GitHub Actions.
 
+**Uso exclusivamente local.** O dashboard e as APIs abrem sem login. Mantenha o servidor em loopback e evite publicar esta versão até integrar o Clerk.
+
 As integrações de publicação ainda não estão nesta branch. O roadmap prevê Mercado Livre por API oficial, OLX quando houver credenciais/API elegíveis e fluxos assistidos para Enjoei e Facebook Marketplace. Não será usada automação que viole termos de uso ou contorne ausência de API oficial.
 
-O desenho aprovado está em [`docs/superpowers/specs/2026-10-29-colaqui-design.md`](docs/superpowers/specs/2026-10-29-colaqui-design.md) e o plano desta branch em [`docs/superpowers/plans/2026-10-29-colaqui-001-foundation-catalog.md`](docs/superpowers/plans/2026-10-29-colaqui-001-foundation-catalog.md).
+Consulte o [desenho do Colaqui](docs/superpowers/specs/2026-10-29-colaqui-design.md) e o [desenho da remoção do login legado](docs/superpowers/specs/2026-10-30-remove-legacy-auth-design.md).
 
 ## Pré-requisitos
 
@@ -28,15 +27,15 @@ O desenho aprovado está em [`docs/superpowers/specs/2026-10-29-colaqui-design.m
 
 ## Instalação local no Windows
 
+Execute na cópia de trabalho da `feature/colaqui-004`. Se você já usa o Colaqui, veja a seção de atualização antes de iniciar.
+
 ```powershell
-cd C:\Users\loren\source\repos\lorenzzoapatatt\colaqui
-git switch feature/colaqui-003
 corepack pnpm local:dev
 ```
 
 O comando `local:dev` cria o `.env` somente se ele ainda não existir, instala as dependências, valida o Compose, atualiza o PostgreSQL 17, compila os releases fixados do MinIO a partir dos módulos oficiais, aguarda os serviços ficarem saudáveis, prepara o bucket, gera o Prisma Client, aplica e verifica as migrations e então inicia o Next.js. Ele não exige `corepack enable` nem permissões administrativas.
 
-Abra [http://localhost:3000/setup](http://localhost:3000/setup) para criar o único proprietário. Depois disso, o cadastro é fechado e os próximos acessos usam `/login`.
+Abra o dashboard em [http://localhost:3000](http://localhost:3000).
 
 O PostgreSQL local é exposto somente no loopback `127.0.0.1:55432`, pois as portas 5432 e 5433 já podem estar ocupadas no Windows. A API e o console do MinIO também ficam restritos ao computador local; o console abre em [http://127.0.0.1:9001](http://127.0.0.1:9001), usando apenas as credenciais locais documentadas no `.env.example`.
 
@@ -45,10 +44,10 @@ O PostgreSQL local é exposto somente no loopback `127.0.0.1:55432`, pois as por
 O repositório já está na pasta de projetos solicitada. Execute:
 
 ```powershell
-cursor C:\Users\loren\source\repos\lorenzzoapatatt\colaqui
+cursor .
 ```
 
-Confirme que o Cursor mostra a branch `feature/colaqui-003` antes de editar.
+Confirme que o Cursor mostra a branch `feature/colaqui-004` antes de editar.
 
 ## Comandos principais
 
@@ -76,19 +75,11 @@ Se o seu `.env` já existia antes desta branch, abra-o e altere somente `S3_ENDP
 
 O E2E nunca apaga o banco `colaqui` nem o bucket `colaqui`; ele opera somente em `colaqui_e2e` e `colaqui-e2e`.
 
-## Recuperar a senha localmente
+## Atualizar uma instalação existente
 
-O comando administrativo exige acesso ao ambiente local, o e-mail do proprietário, a nova senha e confirmação do segredo configurado. Ele revoga todas as sessões e não imprime valores secretos.
+`local:dev` e `local:update` aplicam uma migração que exclui as contas, sessões e tentativas de login legadas e preserva o catálogo. Se precisar voltar a uma branch que usa o login antigo, faça um backup antes de executar esses comandos e restaure-o em um banco separado para essa branch.
 
-```powershell
-$env:OWNER_EMAIL="seu-email@example.com"
-$env:OWNER_NEW_PASSWORD="uma-nova-senha-com-12-caracteres"
-$env:AUTH_RESET_SECRET_CONFIRM=$env:AUTH_RESET_SECRET
-pnpm owner:reset-password
-Remove-Item Env:OWNER_EMAIL, Env:OWNER_NEW_PASSWORD, Env:AUTH_RESET_SECRET_CONFIRM
-```
-
-O comando lê `AUTH_RESET_SECRET` do arquivo `.env`; use em `AUTH_RESET_SECRET_CONFIRM` exatamente o mesmo valor.
+Você pode remover `AUTH_RESET_SECRET` do seu arquivo `.env` existente.
 
 ## Branches
 

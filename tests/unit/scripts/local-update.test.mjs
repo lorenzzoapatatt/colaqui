@@ -165,23 +165,13 @@ describe("local update workflow", () => {
     });
   });
 
-  it("creates a missing env with a random secret and never overwrites an existing env", async () => {
+  it("copies the environment template verbatim and preserves an existing file", async () => {
     const projectRoot = await makeProject();
-    await writeFile(
-      join(projectRoot, ".env.example"),
-      [
-        "NODE_ENV=development",
-        "AUTH_RESET_SECRET=change-me-to-a-random-value-with-at-least-32-characters",
-        "S3_BUCKET=colaqui",
-        "",
-      ].join("\n"),
-      "utf8",
-    );
+    const template = "NODE_ENV=development\nAUTH_RESET_SECRET=legacy\nS3_BUCKET=colaqui\n";
+    await writeFile(join(projectRoot, ".env.example"), template, "utf8");
 
     await expect(ensureLocalEnv(projectRoot)).resolves.toEqual({ created: true });
-    const created = await readFile(join(projectRoot, ".env"), "utf8");
-    expect(created).toMatch(/^AUTH_RESET_SECRET=[A-F0-9]{64}$/m);
-    expect(created).toContain("S3_BUCKET=colaqui");
+    await expect(readFile(join(projectRoot, ".env"), "utf8")).resolves.toBe(template);
 
     await writeFile(join(projectRoot, ".env"), "CUSTOM=value\n", "utf8");
     await expect(ensureLocalEnv(projectRoot)).resolves.toEqual({ created: false });

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { requireRequestOwner } from "@/modules/auth/presentation/require-request-owner";
 import { createProduct } from "@/modules/products/application/create-product";
 import { listProducts } from "@/modules/products/application/list-products";
 import { PRODUCT_STATUSES } from "@/modules/products/domain/product";
@@ -14,7 +13,6 @@ export const runtime = "nodejs";
 
 export async function GET(request: Request): Promise<NextResponse> {
   try {
-    await requireRequestOwner(request);
     const url = new URL(request.url);
     const status = url.searchParams.get("status");
     const page = await listProducts({
@@ -32,7 +30,6 @@ export async function GET(request: Request): Promise<NextResponse> {
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
-    await requireRequestOwner(request);
     const product = await createProduct(await request.json());
     return NextResponse.json(product, {
       status: 201,

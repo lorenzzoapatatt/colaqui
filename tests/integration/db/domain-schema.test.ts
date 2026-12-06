@@ -24,27 +24,12 @@ async function clearDatabase(): Promise<void> {
     prisma.channelConnection.deleteMany(),
     prisma.productPhoto.deleteMany(),
     prisma.product.deleteMany(),
-    prisma.loginAttempt.deleteMany(),
-    prisma.ownerSession.deleteMany(),
-    prisma.owner.deleteMany(),
   ]);
 }
 
-describe("initial domain schema", () => {
+describe("catalog domain schema", () => {
   beforeEach(clearDatabase);
   afterAll(async () => prisma.$disconnect());
-
-  it("allows exactly one owner singleton", async () => {
-    await prisma.owner.create({
-      data: { singletonKey: "OWNER", email: "owner@example.com", passwordHash: "hash" },
-    });
-
-    await expect(
-      prisma.owner.create({
-        data: { singletonKey: "OWNER", email: "other@example.com", passwordHash: "hash" },
-      }),
-    ).rejects.toMatchObject({ code: "P2002" });
-  });
 
   it("stores product money and quantity as integers", async () => {
     const product = await prisma.product.create({

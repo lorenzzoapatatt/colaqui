@@ -1,11 +1,11 @@
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { ProductCard } from "@/components/products/product-card";
-import { requirePageOwner } from "@/modules/auth/presentation/current-owner";
 import { listProducts } from "@/modules/products/application/list-products";
 
 export default async function ProductsPage() {
-  await requirePageOwner();
+  await connection();
   const page = await listProducts({ limit: 24 });
 
   return (

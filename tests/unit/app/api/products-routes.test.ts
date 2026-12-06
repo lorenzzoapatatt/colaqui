@@ -2,7 +2,6 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AuthenticationRequiredError } from "@/modules/auth/domain/auth-errors";
 import {
   ProductHasActiveListingsError,
   ProductNotFoundError,
@@ -14,13 +13,9 @@ const mocks = vi.hoisted(() => ({
   createProduct: vi.fn(),
   getProduct: vi.fn(),
   listProducts: vi.fn(),
-  requireRequestOwner: vi.fn(),
   updateProduct: vi.fn(),
 }));
 
-vi.mock("@/modules/auth/presentation/require-request-owner", () => ({
-  requireRequestOwner: mocks.requireRequestOwner,
-}));
 vi.mock("@/modules/products/application/archive-product", () => ({
   archiveProduct: mocks.archiveProduct,
 }));
@@ -75,23 +70,20 @@ const context = (id = productId) => ({
 describe("product Route Handlers", () => {
   beforeEach(() => {
     for (const mock of Object.values(mocks)) mock.mockReset();
-    mocks.requireRequestOwner.mockResolvedValue({ id: "owner-id" });
   });
 
-  it("returns ProblemDetails when unauthenticated", async () => {
-    mocks.requireRequestOwner.mockRejectedValue(new AuthenticationRequiredError());
+  it("lists products without a session cookie", async () => {
+    mocks.listProducts.mockResolvedValue({ items: [product], nextCursor: null });
 
     const response = await listGet(
       new Request("http://localhost:3000/api/products"),
     );
 
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
-      type: "about:blank",
-      status: 401,
-      title: "Autenticação necessária",
+      items: [{ id: productId, title: product.title }],
+      nextCursor: null,
     });
-    expect(mocks.listProducts).not.toHaveBeenCalled();
   });
 
   it("creates a product with status 201 and an ETag version", async () => {

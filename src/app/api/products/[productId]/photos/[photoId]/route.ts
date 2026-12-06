@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { requireRequestOwner } from "@/modules/auth/presentation/require-request-owner";
 import { removeProductPhoto } from "@/modules/media/application/remove-product-photo";
 import {
   parseExpectedVersion,
@@ -20,7 +19,6 @@ export async function DELETE(
   context: PhotoRouteContext,
 ): Promise<NextResponse> {
   try {
-    await requireRequestOwner(request);
     const params = await context.params;
     const expectedVersion = parseExpectedVersion(request);
     await removeProductPhoto({
